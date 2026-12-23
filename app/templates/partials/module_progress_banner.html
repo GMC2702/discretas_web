@@ -1,0 +1,48 @@
+<!-- BANNER DE PROGRESO PARA ESTUDIANTES AUTENTICADOS -->
+{% if user %}
+  <div class="theme-box rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-sm">
+    <div class="flex items-center space-x-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
+      <div>
+        <span class="text-slate-800 font-bold">Sesión activa como {{ user.name }}</span>
+        <p class="text-slate-600">Guarda tu avance en este módulo para tu perfil de estudiante.</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      onclick="toggleCurrentModuleStatus('{{ module.id }}')"
+      id="module-toggle-btn"
+      class="{% if module_status == 'completed' %}theme-btn-secondary{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm{% endif %} font-semibold px-4 py-2 rounded-xl transition"
+    >
+      {% if module_status == 'completed' %}
+        ✓ Módulo Completado (Click para revertir)
+      {% else %}
+        ✓ Marcar módulo como Completado
+      {% endif %}
+    </button>
+  </div>
+
+  <script>
+    async function toggleCurrentModuleStatus(moduleId) {
+      try {
+        const res = await fetch('/api/progress/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ module_id: moduleId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al actualizar el progreso');
+        const btn = document.getElementById('module-toggle-btn');
+        if (data.new_status === 'completed') {
+          btn.textContent = "✓ Módulo Completado (Click para revertir)";
+          btn.className = "theme-btn-secondary font-semibold px-4 py-2 rounded-xl transition";
+        } else {
+          btn.textContent = "✓ Marcar módulo como Completado";
+          btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold px-4 py-2 rounded-xl transition";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+{% endif %}

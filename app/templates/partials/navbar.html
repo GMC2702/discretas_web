@@ -1,0 +1,132 @@
+<!-- NAVBAR COMPARTIDO CON MENÚ DESPLEGABLE DE MÓDULOS GRANDE A LA IZQUIERDA -->
+<header class="theme-navbar sticky top-0 z-50 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+
+    <!-- LADO IZQUIERDO: Botón grande "Módulos" + Logo -->
+    <div class="flex items-center space-x-3 sm:space-x-5">
+
+      <!-- Dropdown de Módulos (grande y visible a la izquierda de la página) -->
+      <div class="relative" id="modules-dropdown-wrapper">
+        <button
+          type="button"
+          id="modules-dropdown-btn"
+          onclick="toggleModulesDropdown()"
+          aria-expanded="false"
+          aria-haspopup="true"
+          class="theme-modules-btn px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl text-sm sm:text-base font-bold transition flex items-center space-x-2.5 shadow-md focus:outline-none focus:ring-2 focus:ring-sky-400"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <span>Módulos</span>
+          <svg id="modules-chevron" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <!-- Menú Desplegable (recuadro azul claro, módulos en gris claro en una sola columna) -->
+        <div
+          id="modules-dropdown-menu"
+          class="theme-dropdown hidden absolute left-0 mt-2.5 w-80 sm:w-[27rem] max-h-[75vh] overflow-y-auto rounded-2xl shadow-xl py-2 z-50"
+        >
+          <div class="px-4 py-2.5 border-b border-blue-200 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Contenidos del Curso</span>
+            <span class="text-xs font-medium text-slate-600">{{ nav_modules|length }} temas</span>
+          </div>
+          <div class="flex flex-col p-2 gap-1.5">
+            {% for mod in nav_modules %}
+              <a
+                href="{{ mod.url }}"
+                class="theme-dropdown-item flex items-start space-x-3 px-3.5 py-2.5 rounded-xl text-sm transition {% if current_module_id is defined and current_module_id == mod.id %}is-active{% endif %}"
+              >
+                <span class="text-xs font-bold text-blue-700 mt-0.5 w-6 shrink-0">{{ mod.number }}.</span>
+                <span class="leading-snug">{{ mod.title }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Logo / Inicio -->
+      <a href="/" class="flex items-center space-x-2.5 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-bold text-white shadow-sm group-hover:scale-105 transition-transform text-base">
+          ∧∨
+        </div>
+        <div class="hidden sm:block">
+          <span class="text-lg font-bold text-slate-900">
+            Discretas<span class="text-blue-700">Lab</span>
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <!-- LADO DERECHO: Herramienta y Sesión de Usuario -->
+    <nav class="flex items-center space-x-2 sm:space-x-3">
+      <a href="/tablas-verdad" class="text-xs sm:text-sm font-semibold text-blue-800 hover:text-blue-600 transition px-2.5 py-1.5 hidden md:inline-block">
+        Calculadora Tablas
+      </a>
+
+      {% if user %}
+        <a href="/perfil" class="theme-btn-secondary text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition flex items-center space-x-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Mi Perfil ({{ user.name.split()[0] }})</span>
+        </a>
+        <a href="/api/auth/logout" class="text-slate-600 hover:text-rose-600 text-xs font-semibold px-2 py-1 transition" title="Cerrar sesión">
+          Salir
+        </a>
+      {% else %}
+        <a href="/login" class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 transition px-2.5 py-1.5">
+          Iniciar Sesión
+        </a>
+        <a href="/login?tab=register" class="theme-btn-primary text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+          Registrarse
+        </a>
+      {% endif %}
+    </nav>
+
+  </div>
+</header>
+
+<script>
+  function toggleModulesDropdown() {
+    const menu = document.getElementById('modules-dropdown-menu');
+    const btn = document.getElementById('modules-dropdown-btn');
+    const chevron = document.getElementById('modules-chevron');
+    const isHidden = menu.classList.contains('hidden');
+
+    if (isHidden) {
+      menu.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      chevron.classList.add('rotate-180');
+    } else {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      chevron.classList.remove('rotate-180');
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    const wrapper = document.getElementById('modules-dropdown-wrapper');
+    const menu = document.getElementById('modules-dropdown-menu');
+    const btn = document.getElementById('modules-dropdown-btn');
+    const chevron = document.getElementById('modules-chevron');
+    if (wrapper && !wrapper.contains(event.target) && menu && !menu.classList.contains('hidden')) {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      chevron.classList.remove('rotate-180');
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      const menu = document.getElementById('modules-dropdown-menu');
+      const btn = document.getElementById('modules-dropdown-btn');
+      const chevron = document.getElementById('modules-chevron');
+      if (menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        chevron.classList.remove('rotate-180');
+      }
+    }
+  });
+</script>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso Estudiantil - DiscretasLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR COMPARTIDO -->
+  {% include "partials/navbar.html" %}
+
+  <!-- CONTENEDOR CENTRAL DE AUTENTICACIÓN (Recuadro azul claro) -->
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="theme-box w-full max-w-md rounded-2xl p-7 shadow-lg relative">
+
+      <!-- Selector de Pestañas (Login / Registro) -->
+      <div class="theme-box-inner flex p-1 rounded-xl mb-6 text-sm font-bold">
+        <button 
+          id="tab-login-btn" 
+          onclick="switchTab('login')" 
+          class="theme-btn-primary flex-1 py-2 text-center rounded-lg transition shadow-sm"
+        >
+          Iniciar Sesión
+        </button>
+        <button 
+          id="tab-register-btn" 
+          onclick="switchTab('register')" 
+          class="flex-1 py-2 text-center rounded-lg transition text-slate-600 hover:text-blue-700"
+        >
+          Crear Cuenta
+        </button>
+      </div>
+
+      <!-- Alerta de Error Dinámica -->
+      <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs flex items-center space-x-2">
+        <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span id="auth-error-msg"></span>
+      </div>
+
+      <!-- FORMULARIO 1: INICIAR SESIÓN -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico</label>
+          <input 
+            type="email" 
+            id="login-email" 
+            required 
+            placeholder="estudiante@universidad.edu"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña</label>
+          <input 
+            type="password" 
+            id="login-password" 
+            required 
+            placeholder="••••••••"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+        </div>
+
+        <button 
+          type="submit" 
+          class="theme-btn-primary w-full font-bold py-2.5 rounded-xl transition duration-150 shadow-sm text-sm mt-2"
+        >
+          Acceder a mi Cuenta
+        </button>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+          <a href="/olvide-contrasena" class="font-bold text-blue-700 hover:text-blue-900 underline transition">
+            ¿Olvidaste tu contraseña?
+          </a>
+          <a href="/cambiar-contrasena" class="font-semibold text-slate-600 hover:text-blue-700 underline transition">
+            Cambiar contraseña
+          </a>
+        </div>
+      </form>
+
+      <!-- FORMULARIO 2: REGISTRO -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700">Nombre de usuario</label>
+            <span id="reg-name-counter" class="text-[11px] font-bold text-slate-500">0/25</span>
+          </div>
+          <input 
+            type="text" 
+            id="reg-name" 
+            required 
+            maxlength="25"
+            oninput="updateUsernameChecklist()"
+            placeholder="Ej: gerardop_99"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <ul class="mt-2 space-y-1 text-[11px] text-slate-500">
+            <li id="rule-user-len">○ Máximo 25 caracteres</li>
+            <li id="rule-user-chars">○ Sin caracteres especiales (#, $, @, !, etc.)</li>
+          </ul>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico</label>
+          <input 
+            type="email" 
+            id="reg-email" 
+            required 
+            placeholder="estudiante@gmail.com"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <p class="mt-1 text-[11px] text-slate-500">Verificaremos que el dominio exista y te enviaremos un enlace de confirmación.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña</label>
+          <input 
+            type="password" 
+            id="reg-password" 
+            required 
+            minlength="6"
+            oninput="updatePasswordChecklist()"
+            placeholder="••••••••"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <!-- Indicadores de requisitos de contraseña -->
+          <ul class="mt-2 space-y-1 text-[11px] text-slate-500">
+            <li id="rule-length">○ Mínimo 6 caracteres</li>
+            <li id="rule-upper">○ Al menos una letra mayúscula (A-Z)</li>
+            <li id="rule-special">○ Al menos un carácter especial (ej. $, #, @, !)</li>
+          </ul>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Confirmar Contraseña</label>
+          <input 
+            type="password" 
+            id="reg-confirm-password" 
+            required 
+            minlength="6"
+            oninput="updatePasswordChecklist()"
+            placeholder="Vuelve a ingresar tu contraseña"
+            class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <p id="rule-match" class="mt-1.5 text-[11px] text-slate-500">○ Ambas contraseñas deben ser exactamente iguales</p>
+        </div>
+
+        <button 
+          type="submit" 
+          class="theme-btn-primary w-full font-bold py-2.5 rounded-xl transition duration-150 shadow-sm text-sm mt-2"
+        >
+          Crear Perfil Estudiantil
+        </button>
+      </form>
+
+    </div>
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <script>
+    function switchTab(tab) {
+      const loginForm = document.getElementById('form-login');
+      const regForm = document.getElementById('form-register');
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+      const errorBox = document.getElementById('auth-error');
+
+      errorBox.classList.add('hidden');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        loginBtn.className = 'theme-btn-primary flex-1 py-2 text-center rounded-lg transition shadow-sm';
+        regBtn.className = 'flex-1 py-2 text-center rounded-lg transition text-slate-600 hover:text-blue-700';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        regBtn.className = 'theme-btn-primary flex-1 py-2 text-center rounded-lg transition shadow-sm';
+        loginBtn.className = 'flex-1 py-2 text-center rounded-lg transition text-slate-600 hover:text-blue-700';
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'register') {
+      switchTab('register');
+    }
+
+    function showError(msg) {
+      const errorBox = document.getElementById('auth-error');
+      document.getElementById('auth-error-msg').textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Credenciales incorrectas');
+
+        window.location.href = '/perfil';
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function checkUsernameRules(name) {
+      const clean = name.trim();
+      const hasValidLen = clean.length > 0 && clean.length <= 25;
+      const noSpecialChars = clean.length > 0 && /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 _-]+$/.test(clean);
+      return { clean, hasValidLen, noSpecialChars };
+    }
+
+    function updateUsernameChecklist() {
+      const raw = document.getElementById('reg-name').value;
+      const cleanLen = raw.trim().length;
+      document.getElementById('reg-name-counter').textContent = `${cleanLen}/25`;
+
+      const rules = checkUsernameRules(raw);
+      const setRule = (id, ok, text) => {
+        const el = document.getElementById(id);
+        el.textContent = (ok ? '✓ ' : '○ ') + text;
+        el.className = ok ? 'text-emerald-700 font-bold' : 'text-slate-500';
+      };
+
+      setRule('rule-user-len', rules.hasValidLen, 'Máximo 25 caracteres');
+      setRule('rule-user-chars', rules.noSpecialChars, 'Sin caracteres especiales (#, $, @, !, etc.)');
+    }
+
+    function checkPasswordRules(password, confirmPassword) {
+      const hasLength = password.length >= 6;
+      const hasUpper = /[A-ZÁÉÍÓÚÜÑ]/.test(password);
+      const hasSpecial = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9\s]/.test(password);
+      const matches = password.length > 0 && password === confirmPassword;
+      return { hasLength, hasUpper, hasSpecial, matches };
+    }
+
+    function updatePasswordChecklist() {
+      const password = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('reg-confirm-password').value;
+      const rules = checkPasswordRules(password, confirmPassword);
+
+      const setRule = (id, ok, text) => {
+        const el = document.getElementById(id);
+        el.textContent = (ok ? '✓ ' : '○ ') + text;
+        el.className = ok ? 'text-emerald-700 font-bold' : 'text-slate-500';
+      };
+
+      setRule('rule-length', rules.hasLength, 'Mínimo 6 caracteres');
+      setRule('rule-upper', rules.hasUpper, 'Al menos una letra mayúscula (A-Z)');
+      setRule('rule-special', rules.hasSpecial, 'Al menos un carácter especial (ej. $, #, @, !)');
+      setRule('rule-match', rules.matches, 'Ambas contraseñas deben ser exactamente iguales');
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+      const confirm_password = document.getElementById('reg-confirm-password').value;
+
+      const userRules = checkUsernameRules(name);
+      if (!userRules.hasValidLen) return showError('El nombre de usuario debe tener entre 1 y 25 caracteres.');
+      if (!userRules.noSpecialChars) return showError('El nombre de usuario no puede contener caracteres especiales (#, $, @, !, etc.).');
+
+      const rules = checkPasswordRules(password, confirm_password);
+      if (!rules.hasLength) return showError('La contraseña debe tener al menos 6 caracteres.');
+      if (!rules.hasUpper) return showError('La contraseña debe incluir al menos una letra mayúscula.');
+      if (!rules.hasSpecial) return showError('La contraseña debe incluir al menos un carácter especial (por ejemplo: $, #, @, !).');
+      if (!rules.matches) return showError('Las contraseñas no coinciden. Ambas deben ser exactamente iguales.');
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, confirm_password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al crear la cuenta');
+
+        window.location.href = '/perfil';
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+  </script>
+</body>
+</html>

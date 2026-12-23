@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil de Estudiante - DiscretasLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR COMPARTIDO -->
+  {% include "partials/navbar.html" %}
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+
+    <!-- TARJETA DE BIENVENIDA Y PERFIL (Recuadro azul claro) -->
+    <div class="theme-box rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div class="flex items-center space-x-4">
+          <div id="profile-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-2xl font-bold text-white shadow-md">
+            {{ user.name[0].upper() }}
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="profile-display-name" class="text-2xl font-bold text-slate-900">{{ user.name }}</h1>
+              <span class="theme-badge-blue px-2.5 py-0.5 rounded-full text-xs font-bold">Estudiante</span>
+              <span id="email-verified-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if user.is_verified %}bg-emerald-100 text-emerald-800 border border-emerald-300{% else %}bg-amber-100 text-amber-800 border border-amber-300{% endif %}">
+                {% if user.is_verified %}✓ Correo verificado{% else %}⚠ Correo sin verificar{% endif %}
+              </span>
+            </div>
+            <p id="profile-display-university" class="text-xs text-slate-600 mt-0.5">{{ user.university }}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <p id="profile-display-email" class="text-xs text-slate-500">{{ user.email }}</p>
+              {% if not user.is_verified %}
+                <button
+                  type="button"
+                  id="btn-resend-verify"
+                  onclick="handleResendVerification()"
+                  class="text-[11px] font-bold text-blue-700 hover:text-blue-900 underline"
+                >
+                  Reenviar enlace de verificación
+                </button>
+              {% endif %}
+            </div>
+            <p id="verify-feedback" class="hidden text-[11px] font-bold mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- Barra de Progreso Global -->
+        <div class="theme-box-inner rounded-2xl p-4 md:w-80 shrink-0 shadow-sm">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="text-slate-600 font-bold">Progreso de la Asignatura</span>
+            <span id="progress-percentage-text" class="text-blue-700 font-bold">{{ progress.percentage }}%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div 
+              id="progress-bar-fill"
+              class="bg-gradient-to-r from-sky-500 to-blue-600 h-3 rounded-full transition-all duration-500"
+              style="width: {{ progress.percentage }}%;"
+            ></div>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-2 flex justify-between">
+            <span><strong id="completed-count-text" class="text-slate-800">{{ progress.completed_count }}</strong> de {{ progress.total_modules }} módulos completados</span>
+            <span class="text-blue-700 font-semibold">Objetivo Semestral</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN DE EDICIÓN DE DATOS DEL PERFIL (Recuadro azul claro) -->
+    <section class="max-w-2xl">
+
+      <div class="theme-box rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="border-b border-blue-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Editar Datos del Perfil</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Actualiza tu información académica o tu nombre de usuario.</p>
+          </div>
+          <a href="/cambiar-contrasena" class="text-xs font-bold text-blue-700 hover:text-blue-900 underline">
+            Cambiar contraseña →
+          </a>
+        </div>
+
+        <div id="profile-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="edit-name" class="block text-xs font-bold text-slate-700">Nombre de usuario</label>
+              <span id="name-cooldown-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full {% if name_change_status.can_change_name %}bg-emerald-100 text-emerald-800 border border-emerald-300{% else %}bg-amber-100 text-amber-800 border border-amber-300{% endif %}">
+                {% if name_change_status.can_change_name %}
+                  Disponible
+                {% else %}
+                  Bloqueado ({{ name_change_status.days_remaining }}d)
+                {% endif %}
+              </span>
+            </div>
+            <input
+              type="text"
+              id="edit-name"
+              required
+              maxlength="25"
+              value="{{ user.name }}"
+              {% if not name_change_status.can_change_name %}readonly{% endif %}
+              class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 {% if not name_change_status.can_change_name %}bg-slate-100 text-slate-500 cursor-not-allowed{% endif %}"
+            >
+            <p id="name-cooldown-note" class="text-[11px] text-slate-500 mt-1">
+              {% if name_change_status.can_change_name %}
+                Máximo 25 caracteres, sin caracteres especiales (#, $, @). Puedes cambiarlo 1 vez cada 30 días.
+              {% else %}
+                Ya cambiaste tu nombre recientemente. Podrás volver a cambiarlo el <strong>{{ name_change_status.next_available_date }}</strong> (en {{ name_change_status.days_remaining }} día(s)).
+              {% endif %}
+            </p>
+          </div>
+
+          <div>
+            <label for="edit-university" class="block text-xs font-bold text-slate-700 mb-1.5">Universidad / Institución (opcional)</label>
+            <input
+              type="text"
+              id="edit-university"
+              value="{{ user.university }}"
+              placeholder="Ej: Universidad Nacional de Ingeniería"
+              class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+
+          <div>
+            <label for="edit-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico</label>
+            <input
+              type="email"
+              id="edit-email"
+              required
+              value="{{ user.email }}"
+              class="theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+
+          <button type="submit" class="theme-btn-primary w-full font-bold py-2.5 rounded-xl transition shadow-sm text-sm">
+            Guardar Cambios del Perfil
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- SECCIÓN DE SEGUIMIENTO DE MÓDULOS (Tarjetas en gris claro) -->
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Módulos del Curso</h2>
+          <p class="text-xs text-slate-600">Marca los módulos conforme los estudies o completes las prácticas.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for mod in progress.modules %}
+          <div class="theme-module-card rounded-2xl p-6 shadow-sm flex flex-col justify-between transition" id="card-{{ mod.id }}">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="theme-badge-blue text-sm px-3 py-1.5 rounded-xl font-bold">{{ mod.icon }}</span>
+                
+                <!-- Badge de Estado del Módulo -->
+                <span id="badge-{{ mod.id }}" class="px-2.5 py-1 rounded-full text-xs font-bold
+                  {% if mod.user_status == 'completed' %}
+                    bg-emerald-100 text-emerald-800 border border-emerald-300
+                  {% elif mod.user_status == 'in_progress' %}
+                    bg-amber-100 text-amber-800 border border-amber-300
+                  {% else %}
+                    bg-white text-slate-600 border border-slate-300
+                  {% endif %}
+                ">
+                  {% if mod.user_status == 'completed' %}
+                    ✓ Completado
+                  {% elif mod.user_status == 'in_progress' %}
+                    ● En Progreso
+                  {% else %}
+                    ○ No Iniciado
+                  {% endif %}
+                </span>
+              </div>
+
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{{ mod.category }}</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5 mb-1.5">{{ mod.number }}. {{ mod.title }}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-5">{{ mod.desc }}</p>
+            </div>
+
+            <!-- Acciones -->
+            <div class="flex items-center justify-between pt-4 border-t border-slate-300/80 text-xs">
+              {% if mod.status == 'available' %}
+                <a href="{{ mod.url }}" class="text-blue-700 hover:text-blue-800 font-bold flex items-center space-x-1">
+                  <span>Abrir Módulo</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+                
+                <button 
+                  onclick="toggleModuleStatus('{{ mod.id }}')"
+                  id="btn-toggle-{{ mod.id }}"
+                  class="px-3 py-1.5 rounded-lg border font-bold transition
+                    {% if mod.user_status == 'completed' %}
+                      theme-btn-secondary
+                    {% else %}
+                      bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-sm
+                    {% endif %}
+                  "
+                >
+                  {% if mod.user_status == 'completed' %}
+                    Marcar 'En Progreso'
+                  {% else %}
+                    Marcar 'Completado'
+                  {% endif %}
+                </button>
+              {% elif mod.status == 'next' %}
+                <span class="text-blue-700 font-bold flex items-center space-x-1">
+                  <span>⚡ Siguiente en la hoja de ruta</span>
+                </span>
+                <span class="text-slate-500">Próximo paso</span>
+              {% else %}
+                <span class="text-slate-500 italic">Módulo futuro</span>
+                <span class="text-slate-500">Bloqueado</span>
+              {% endif %}
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <script>
+    async function toggleModuleStatus(moduleId) {
+      try {
+        const res = await fetch('/api/progress/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ module_id: moduleId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al actualizar progreso');
+
+        const badge = document.getElementById(`badge-${moduleId}`);
+        const btn = document.getElementById(`btn-toggle-${moduleId}`);
+        
+        if (data.new_status === 'completed') {
+          badge.textContent = '✓ Completado';
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          btn.textContent = "Marcar 'En Progreso'";
+          btn.className = 'theme-btn-secondary px-3 py-1.5 rounded-lg border font-bold transition';
+        } else {
+          badge.textContent = '● En Progreso';
+          badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+          btn.textContent = "Marcar 'Completado'";
+          btn.className = 'px-3 py-1.5 rounded-lg border font-bold transition bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-sm';
+        }
+
+        document.getElementById('progress-percentage-text').textContent = `${data.percentage}%`;
+        document.getElementById('progress-bar-fill').style.width = `${data.percentage}%`;
+        document.getElementById('completed-count-text').textContent = data.completed_count;
+
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function showFeedback(elementId, message, isError) {
+      const box = document.getElementById(elementId);
+      box.textContent = message;
+      box.className = isError
+        ? 'p-3 rounded-xl text-xs font-bold bg-red-50 border border-red-300 text-red-800'
+        : 'p-3 rounded-xl text-xs font-bold bg-emerald-100 border border-emerald-300 text-emerald-800';
+      box.classList.remove('hidden');
+    }
+
+    async function handleResendVerification() {
+      const fb = document.getElementById('verify-feedback');
+      const btn = document.getElementById('btn-resend-verify');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/auth/resend-verification', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al enviar el enlace.');
+        fb.textContent = data.message;
+        fb.className = 'text-[11px] font-bold mt-1.5 text-emerald-700';
+        fb.classList.remove('hidden');
+      } catch (err) {
+        fb.textContent = err.message;
+        fb.className = 'text-[11px] font-bold mt-1.5 text-red-700';
+        fb.classList.remove('hidden');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleUpdateProfile(event) {
+      event.preventDefault();
+      const name = document.getElementById('edit-name').value.trim();
+      const university = document.getElementById('edit-university').value;
+      const email = document.getElementById('edit-email').value;
+
+      if (name.length === 0 || name.length > 25) {
+        showFeedback('profile-feedback', 'El nombre de usuario debe tener entre 1 y 25 caracteres.', true);
+        return;
+      }
+      if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 _-]+$/.test(name)) {
+        showFeedback('profile-feedback', 'El nombre de usuario no puede contener caracteres especiales (#, $, @, !, etc.).', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/profile/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, university, email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Error al actualizar los datos');
+
+        // Reflejar cambios en la tarjeta superior
+        document.getElementById('profile-display-name').textContent = data.name;
+        document.getElementById('profile-display-university').textContent = data.university;
+        document.getElementById('profile-display-email').textContent = data.email;
+        document.getElementById('profile-avatar').textContent = data.name.trim()[0].toUpperCase();
+
+        if (data.email_changed) {
+          const vBadge = document.getElementById('email-verified-badge');
+          vBadge.textContent = '⚠ Correo sin verificar';
+          vBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+        }
+
+        // Actualizar estado de enfriamiento de 30 días si cambió el nombre
+        if (data.name_change_status && !data.name_change_status.can_change_name) {
+          const nameInput = document.getElementById('edit-name');
+          nameInput.readOnly = true;
+          nameInput.className = 'theme-box-inner w-full rounded-xl px-3.5 py-2.5 text-sm bg-slate-100 text-slate-500 cursor-not-allowed';
+
+          const badge = document.getElementById('name-cooldown-badge');
+          badge.textContent = `Bloqueado (${data.name_change_status.days_remaining}d)`;
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+
+          document.getElementById('name-cooldown-note').innerHTML =
+            `Ya cambiaste tu nombre recientemente. Podrás volver a cambiarlo el <strong>${data.name_change_status.next_available_date}</strong> (en ${data.name_change_status.days_remaining} día(s)).`;
+        }
+
+        const msg = data.name_changed
+          ? 'Perfil y nombre actualizados correctamente (próximo cambio de nombre disponible en 30 días).'
+          : 'Datos del perfil actualizados correctamente.';
+        showFeedback('profile-feedback', msg, false);
+      } catch (err) {
+        showFeedback('profile-feedback', err.message, true);
+      }
+    }
+  </script>
+
+</body>
+</html>

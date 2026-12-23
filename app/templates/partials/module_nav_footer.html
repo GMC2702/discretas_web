@@ -1,0 +1,24 @@
+<!-- NAVEGACIÓN SECUENCIAL ENTRE MÓDULOS -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 border-t border-slate-200">
+  {% if prev_module %}
+    <a href="{{ prev_module.url }}" class="theme-module-card flex-1 rounded-xl p-4 transition group shadow-sm">
+      <div class="text-[11px] uppercase tracking-wider text-slate-500 mb-1">← Tema anterior</div>
+      <div class="text-sm font-bold text-slate-800 group-hover:text-blue-700 transition">
+        {{ prev_module.number }}. {{ prev_module.title }}
+      </div>
+    </a>
+  {% else %}
+    <div class="flex-1"></div>
+  {% endif %}
+
+  {% if next_module %}
+    <a href="{{ next_module.url }}" class="theme-module-card flex-1 rounded-xl p-4 transition text-right group shadow-sm">
+      <div class="text-[11px] uppercase tracking-wider text-slate-500 mb-1">Siguiente tema →</div>
+      <div class="text-sm font-bold text-slate-800 group-hover:text-blue-700 transition">
+        {{ next_module.number }}. {{ next_module.title }}
+      </div>
+    </a>
+  {% else %}
+    <div class="flex-1"></div>
+  {% endif %}
+</div>

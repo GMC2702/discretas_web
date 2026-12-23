@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiscretasLab - Generador de Tablas de Verdad</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX CSS y JS para renderizar fórmulas matemáticas elegantes -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Encabezado / Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30 text-lg">
+          ∧∨
+        </div>
+        <div>
+          <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+            DiscretasLab
+          </h1>
+          <p class="text-xs text-slate-400">Matemáticas Discretas & Álgebra Booleana</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 text-xs text-slate-400 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Motor Python FastAPI Activo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+
+    <!-- Sección de Introducción y Formulario -->
+    <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-6 shadow-xl backdrop-blur">
+      <div class="mb-4">
+        <h2 class="text-lg font-semibold text-slate-200">Generador y Analizador de Tablas de Verdad</h2>
+        <p class="text-sm text-slate-400">
+          Escribe una expresión lógica usando nombres de variables y operadores. El parser interpretará automáticamente la sintaxis y construirá el árbol de evaluación.
+        </p>
+      </div>
+
+      <!-- Barra de Botones de Operadores Rápidos -->
+      <div class="mb-3 flex flex-wrap items-center gap-1.5 text-sm">
+        <span class="text-xs font-medium text-slate-400 mr-2">Insertar símbolo:</span>
+        <button type="button" onclick="insertSymbol(' not ')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">¬ not</button>
+        <button type="button" onclick="insertSymbol(' and ')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">∧ and</button>
+        <button type="button" onclick="insertSymbol(' or ')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">∨ or</button>
+        <button type="button" onclick="insertSymbol(' -> ')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">→ implies</button>
+        <button type="button" onclick="insertSymbol(' <-> ')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">↔ iff</button>
+        <button type="button" onclick="insertSymbol('(')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">(</button>
+        <button type="button" onclick="insertSymbol(')')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded-lg font-mono text-indigo-300 transition text-xs">)</button>
+      </div>
+
+      <!-- Input de Expresión -->
+      <form id="formula-form" onsubmit="handleEvaluate(event)" class="space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <input 
+              type="text" 
+              id="expr-input" 
+              placeholder="Ejemplo: (A or B) and not C"
+              value="(A or B) and not C"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-base shadow-inner"
+              autocomplete="off"
+            />
+          </div>
+          <button 
+            type="submit" 
+            id="submit-btn"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-xl transition duration-150 flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30 shrink-0"
+          >
+            <span>Evaluar Expresión</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+
+        <!-- Ejemplos Típicos de Examen -->
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          <span class="font-medium">Ejemplos para probar:</span>
+          <button type="button" onclick="setExample('(A and (A -> B)) -> B')" class="underline hover:text-indigo-400">Modus Ponens (Tautología)</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('not (A and B) <-> (not A or not B)')" class="underline hover:text-indigo-400">Leyes de De Morgan</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('P and not P')" class="underline hover:text-indigo-400">Contradicción</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('(A or B) and (not A or C)')" class="underline hover:text-indigo-400">Resolución</button>
+        </div>
+      </form>
+
+      <!-- Mensaje de Error (Oculto por defecto) -->
+      <div id="error-box" class="hidden mt-4 p-4 rounded-xl bg-red-950/60 border border-red-800 text-red-200 text-sm flex items-start space-x-3">
+        <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>
+          <div class="font-semibold" id="error-title">Error de Análisis</div>
+          <div id="error-desc" class="text-xs text-red-300 mt-0.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor de Resultados (Oculto mientras no haya datos) -->
+    <section id="results-section" class="space-y-6">
+
+      <!-- Fila de Estadísticas y Renderizado LaTeX -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        
+        <!-- Fórmula Renderizada con KaTeX -->
+        <div class="md:col-span-2 bg-slate-800/50 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-center">
+          <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Notación Matemática (LaTeX)</div>
+          <div id="latex-output" class="text-lg text-indigo-300 font-semibold overflow-x-auto py-1"></div>
+        </div>
+
+        <!-- Clasificación (Tautología / Contradicción / Contingencia) -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-4">
+          <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Clasificación</div>
+          <div class="flex items-center space-x-2">
+            <span id="badge-classification" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide"></span>
+          </div>
+          <p id="badge-desc" class="text-xs text-slate-400 mt-2 leading-tight"></p>
+        </div>
+
+        <!-- Métricas: Variables y Filas -->
+        <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-center">
+          <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Dimensiones</div>
+          <div class="text-sm text-slate-200">
+            <span id="total-vars" class="font-bold text-white text-base"></span> variables proposicionales
+          </div>
+          <div class="text-xs text-slate-400 mt-1">
+            Total de combinaciones: <span id="total-rows" class="font-mono text-indigo-400 font-semibold"></span> (<span id="calc-rows"></span>)
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabla de Verdad -->
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl overflow-hidden shadow-xl">
+        <div class="px-6 py-4 border-b border-slate-700/80 flex items-center justify-between">
+          <h3 class="font-semibold text-slate-200 text-sm">Tabla de Verdad Canónica</h3>
+          <span class="text-xs text-slate-400">1 = Verdadero, 0 = Falso</span>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="table-head" class="bg-slate-900/60 text-xs uppercase tracking-wider text-slate-400 font-mono border-b border-slate-700">
+              <!-- Encabezados dinámicos generados por JS -->
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-700/40 text-sm font-mono">
+              <!-- Filas dinámicas generadas por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer con Créditos y Consejos -->
+  <footer class="border-t border-slate-800 bg-slate-900 py-6 text-center text-xs text-slate-500">
+    <p>Proyecto para estudiantes de Ingeniería en Sistemas • Diseñado con FastAPI, Jinja2, Tailwind y KaTeX</p>
+  </footer>
+
+  <!-- Lógica JavaScript del Cliente -->
+  <script>
+    function insertSymbol(sym) {
+      const input = document.getElementById('expr-input');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const text = input.value;
+      input.value = text.substring(0, start) + sym + text.substring(end);
+      input.focus();
+      input.setSelectionRange(start + sym.length, start + sym.length);
+    }
+
+    function setExample(expr) {
+      document.getElementById('expr-input').value = expr;
+      handleEvaluate();
+    }
+
+    async function handleEvaluate(event) {
+      if (event) event.preventDefault();
+
+      const input = document.getElementById('expr-input');
+      const expression = input.value.trim();
+      const errorBox = document.getElementById('error-box');
+      const resultsSection = document.getElementById('results-section');
+      
+      if (!expression) return;
+
+      errorBox.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/evaluate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expression: expression })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.detail || data.error || 'Error al procesar la expresión');
+        }
+
+        renderResults(data);
+        resultsSection.classList.remove('hidden');
+
+      } catch (err) {
+        document.getElementById('error-title').textContent = 'Error Sintáctico';
+        document.getElementById('error-desc').textContent = err.message;
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function renderResults(data) {
+      // 1. Renderizar fórmula LaTeX con KaTeX
+      const latexContainer = document.getElementById('latex-output');
+      try {
+        if (window.katex) {
+          katex.render(data.latex, latexContainer, { throwOnError: false, displayMode: true });
+        } else {
+          latexContainer.textContent = data.expression;
+        }
+      } catch (e) {
+        latexContainer.textContent = data.expression;
+      }
+
+      // 2. Clasificación y Badges
+      const badgeClass = document.getElementById('badge-classification');
+      const badgeDesc = document.getElementById('badge-desc');
+      badgeClass.textContent = data.classification;
+      badgeDesc.textContent = data.classification_desc;
+
+      badgeClass.className = 'px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ';
+      if (data.classification === 'Tautología') {
+        badgeClass.className += 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      } else if (data.classification === 'Contradicción') {
+        badgeClass.className += 'bg-rose-500/20 text-rose-400 border border-rose-500/40';
+      } else {
+        badgeClass.className += 'bg-amber-500/20 text-amber-400 border border-amber-500/40';
+      }
+
+      // 3. Métricas
+      document.getElementById('total-vars').textContent = data.total_variables;
+      document.getElementById('total-rows').textContent = data.total_rows;
+      document.getElementById('calc-rows').textContent = `2^${data.total_variables} filas`;
+
+      // 4. Encabezados de Tabla
+      const thead = document.getElementById('table-head');
+      let headHtml = '<tr><th class="px-4 py-3 text-center w-12 text-slate-500 font-sans">#</th>';
+      
+      data.variables.forEach(v => {
+        headHtml += `<th class="px-4 py-3 text-center text-indigo-400 font-bold">${v}</th>`;
+      });
+      headHtml += `<th class="px-6 py-3 text-center font-bold text-slate-200 bg-slate-800/80">Resultado</th></tr>`;
+      thead.innerHTML = headHtml;
+
+      // 5. Filas de la Tabla
+      const tbody = document.getElementById('table-body');
+      let bodyHtml = '';
+
+      data.rows.forEach((row, idx) => {
+        bodyHtml += `<tr class="hover:bg-slate-700/30 transition-colors">`;
+        bodyHtml += `<td class="px-4 py-2.5 text-center text-xs text-slate-500 font-sans">${idx + 1}</td>`;
+        
+        data.variables.forEach(v => {
+          const val = row.values[v];
+          const pillColor = val === 1 ? 'text-indigo-300 font-semibold' : 'text-slate-500';
+          bodyHtml += `<td class="px-4 py-2.5 text-center ${pillColor}">${val}</td>`;
+        });
+
+        // Columna de Resultado
+        const isTrue = row.result === 1;
+        const resBg = isTrue ? 'bg-emerald-500/10 text-emerald-400 font-bold' : 'bg-slate-800/40 text-slate-400';
+        bodyHtml += `
+          <td class="px-6 py-2.5 text-center ${resBg} border-l border-slate-700/50">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md ${isTrue ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'} font-bold">
+              ${row.result}
+            </span>
+          </td>
+        </tr>`;
+      });
+
+      tbody.innerHTML = bodyHtml;
+    }
+
+    // Ejecutar al cargar la página con el ejemplo por defecto
+    window.addEventListener('DOMContentLoaded', () => {
+      handleEvaluate();
+    });
+  </script>
+</body>
+</html>

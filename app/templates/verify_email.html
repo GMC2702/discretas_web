@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificación de Correo - DiscretasLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR COMPARTIDO -->
+  {% include "partials/navbar.html" %}
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="theme-box w-full max-w-md rounded-2xl p-7 shadow-lg space-y-5 text-center">
+
+      {% if verified %}
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 text-2xl font-bold">
+          ✓
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Correo Verificado</h1>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Confirmamos exitosamente que <strong class="text-blue-800">{{ verified_email }}</strong> te pertenece y es verídico.
+        </p>
+        <a href="{{ '/perfil' if user else '/login' }}" class="theme-btn-primary block w-full font-bold py-2.5 rounded-xl transition shadow-sm text-sm">
+          {{ 'Ir a Mi Perfil' if user else 'Iniciar Sesión' }}
+        </a>
+      {% else %}
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 border border-red-300 flex items-center justify-center text-red-700 text-2xl font-bold">
+          !
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Enlace Inválido o Expirado</h1>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Este enlace de verificación ya fue utilizado o ha expirado. Inicia sesión y solicita un nuevo correo desde tu perfil.
+        </p>
+        <a href="/login" class="theme-btn-primary block w-full font-bold py-2.5 rounded-xl transition shadow-sm text-sm">
+          Ir a Iniciar Sesión
+        </a>
+      {% endif %}
+
+    </div>
+  </main>
+
+  {% include "partials/footer.html" %}
+</body>
+</html>

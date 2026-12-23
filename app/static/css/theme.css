@@ -1,0 +1,216 @@
+/* ============================================================================
+   DISCRETASLAB - HOJA DE ESTILOS Y PALETA DE COLORES CENTRALIZADA
+   ============================================================================
+   Modifica las variables dentro de :root para cambiar los colores de toda la
+   plataforma al instante sin tener que editar archivo por archivo.
+   ============================================================================ */
+
+:root {
+  /* --------------------------------------------------------------------------
+     1. TIPOGRAFÍA GENERAL
+     Afecta el tipo de letra de toda la página (títulos, párrafos, botones, etc.)
+     -------------------------------------------------------------------------- */
+  --font-main: Verdana, Geneva, Tahoma, sans-serif;
+
+  /* --------------------------------------------------------------------------
+     2. FONDO PRINCIPAL DE LA PÁGINA (Mayoritariamente Blanco)
+     --bg-page: Fondo general de todas las pantallas (landing, módulos, perfil).
+     --bg-section-alt: Fondo suave para bandas divisorias secundarias.
+     -------------------------------------------------------------------------- */
+  --bg-page: #ffffff;
+  --bg-section-alt: #f8fafc;
+
+  /* --------------------------------------------------------------------------
+     3. MENÚS Y BARRA DE NAVEGACIÓN (Azules Claros)
+     --bg-navbar: Fondo de la barra superior fija.
+     --border-navbar: Línea inferior de la barra superior.
+     --bg-dropdown: Fondo del menú desplegable al abrir "Módulos".
+     -------------------------------------------------------------------------- */
+  --bg-navbar: #e0f2fe;
+  --border-navbar: #bae6fd;
+  --bg-dropdown: #eff6ff;
+
+  /* --------------------------------------------------------------------------
+     4. BOTÓN DE MÓDULOS (Grande y Visible)
+     Controla el botón principal del menú desplegable a la izquierda.
+     -------------------------------------------------------------------------- */
+  --bg-modules-btn: #0284c7;
+  --bg-modules-btn-hover: #0369a1;
+  --text-modules-btn: #ffffff;
+
+  /* --------------------------------------------------------------------------
+     5. RECUADROS, TARJETAS DE CONTENIDO Y FORMULARIOS (Azules Claros)
+     --bg-box: Fondo de los recuadros (video, texto, ejercicios, referencias,
+               formularios de login, calculadora y tarjeta de perfil).
+     --bg-box-inner: Fondo blanco interno para inputs, tablas y recuadros guía.
+     --border-box: Borde azul claro de los recuadros y menús.
+     -------------------------------------------------------------------------- */
+  --bg-box: #96b5d6;
+  --bg-box-inner: #ffffff;
+  --border-box: #bfdbfe;
+
+  /* --------------------------------------------------------------------------
+     6. MÓDULOS (Gris Claro)
+     Afecta las tarjetas de cada módulo (en la Landing y en el Perfil) y los
+     elementos individuales dentro de la lista desplegable de Módulos.
+     -------------------------------------------------------------------------- */
+  --bg-module: #f1f5f9;
+  --bg-module-hover: #e2e8f0;
+  --border-module: #cbd5e1;
+
+  /* --------------------------------------------------------------------------
+     7. COLORES DE ACENTO Y BOTONES PRIMARIOS
+     Afecta botones de acción ("Evaluar", "Registrarse", etc.), enlaces e iconos.
+     -------------------------------------------------------------------------- */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #dbeafe;
+  --color-primary-text: #1e40af;
+
+  /* --------------------------------------------------------------------------
+     8. COLORES DE TEXTO
+     --text-main: Títulos y texto principal (azul pizarra muy oscuro).
+     --text-secondary: Párrafos, descripciones y subtítulos.
+     --text-muted: Etiquetas pequeñas, pies de página y placeholders.
+     -------------------------------------------------------------------------- */
+  --text-main: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* --------------------------------------------------------------------------
+     9. COLORES DE ESTADO (Tablas de verdad y progreso del estudiante)
+     -------------------------------------------------------------------------- */
+  --success-bg: #dcfce7;
+  --success-text: #166534;
+  --success-border: #86efac;
+
+  --warning-bg: #fef3c7;
+  --warning-text: #92400e;
+  --warning-border: #fcd34d;
+
+  --danger-bg: #fee2e2;
+  --danger-text: #991b1b;
+  --danger-border: #fca5a5;
+}
+
+/* ============================================================================
+   APLICACIÓN GLOBAL DE TIPOGRAFÍA Y FONDO BASE
+   ============================================================================ */
+html,
+body {
+  font-family: var(--font-main) !important;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-main);
+}
+
+/* ============================================================================
+   CLASES SEMÁNTICAS REUTILIZABLES (Conectadas a las variables de :root)
+   ============================================================================ */
+
+/* Barra de navegación superior */
+.theme-navbar {
+  background-color: var(--bg-navbar);
+  border-bottom: 1px solid var(--border-navbar);
+}
+
+/* Botón grande y visible de "Módulos" */
+.theme-modules-btn {
+  background-color: var(--bg-modules-btn);
+  color: var(--text-modules-btn);
+  border: 2px solid var(--bg-modules-btn-hover);
+}
+.theme-modules-btn:hover {
+  background-color: var(--bg-modules-btn-hover);
+}
+
+/* Contenedor azul claro del menú desplegable */
+.theme-dropdown {
+  background-color: var(--bg-dropdown);
+  border: 1px solid var(--border-box);
+}
+
+/* Cada fila de módulo dentro del menú desplegable (Gris claro) */
+.theme-dropdown-item {
+  background-color: var(--bg-module);
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-module);
+}
+.theme-dropdown-item:hover {
+  background-color: var(--bg-module-hover);
+}
+.theme-dropdown-item.is-active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+/* Recuadros generales (Video, Texto, Ejercicios, Referencias, Calculadora, Login) */
+.theme-box {
+  background-color: var(--bg-box);
+  border: 1px solid var(--border-box);
+  color: var(--text-main);
+}
+
+/* Cajas internas blancas dentro de un recuadro azul claro */
+.theme-box-inner {
+  background-color: var(--bg-box-inner);
+  border: 1px solid var(--border-box);
+  color: var(--text-main);
+}
+
+/* Tarjetas de Módulos (Gris claro en Landing y Perfil) */
+.theme-module-card {
+  background-color: var(--bg-module);
+  border: 1px solid var(--border-module);
+  color: var(--text-main);
+}
+.theme-module-card:hover {
+  background-color: var(--bg-module-hover);
+  border-color: var(--color-primary);
+}
+
+/* Botones de acción primaria */
+.theme-btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+.theme-btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Botones secundarios claros */
+.theme-btn-secondary {
+  background-color: var(--bg-box-inner);
+  border: 1px solid var(--border-box);
+  color: var(--color-primary-text);
+}
+.theme-btn-secondary:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* Insignias / Badges suaves en azul */
+.theme-badge-blue {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  border: 1px solid var(--border-box);
+}
+
+/* Banda de sección alternativa */
+.theme-section-alt {
+  background-color: var(--bg-section-alt);
+  border-top: 1px solid var(--border-module);
+}
+
+/* Pie de página */
+.theme-footer {
+  background-color: var(--bg-navbar);
+  border-top: 1px solid var(--border-navbar);
+  color: var(--text-secondary);
+}

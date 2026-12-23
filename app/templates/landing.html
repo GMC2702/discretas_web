@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiscretasLab - Plataforma Interactiva de Matemáticas Discretas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR COMPARTIDO -->
+  {% include "partials/navbar.html" %}
+
+  <!-- HERO SECTION (Fondo blanco limpio con acentos azul claro) -->
+  <section class="relative overflow-hidden pt-14 pb-16 md:pt-20 md:pb-24">
+    <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
+      <div class="theme-badge-blue inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-bold mb-6">
+        <span>🚀 Diseñado por y para estudiantes de Ingeniería</span>
+      </div>
+
+      <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 mb-6 leading-tight">
+        Domina las <span class="text-blue-700">Matemáticas Discretas</span> y el <span class="text-sky-600">Álgebra Booleana</span>
+      </h1>
+
+      <p class="text-base md:text-lg text-slate-600 max-w-3xl mx-auto mb-10 leading-relaxed">
+        Deja atrás las herramientas confusas y desactualizadas. Aprende paso a paso con analizadores sintácticos de fórmulas, tablas de verdad interactivas y seguimiento de tu avance académico.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="/tablas-verdad" class="theme-btn-primary w-full sm:w-auto font-bold px-8 py-3.5 rounded-xl transition shadow-md flex items-center justify-center space-x-2">
+          <span>Abrir Generador de Tablas</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+
+        {% if not user %}
+          <a href="/login?tab=register" class="theme-btn-secondary w-full sm:w-auto font-bold px-8 py-3.5 rounded-xl transition shadow-sm">
+            Crear cuenta para guardar progreso
+          </a>
+        {% else %}
+          <a href="/perfil" class="theme-btn-secondary w-full sm:w-auto font-bold px-8 py-3.5 rounded-xl transition shadow-sm">
+            Ir a mi Panel de Estudiante
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN DE MÓDULOS EDUCATIVOS (Tarjetas en gris claro) -->
+  <section id="modulos" class="max-w-6xl mx-auto px-4 py-12 w-full">
+    <div class="text-center mb-12">
+      <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">Módulos de Estudio Universitarios</h2>
+      <p class="text-sm md:text-base text-slate-600 max-w-2xl mx-auto">
+        Una ruta de aprendizaje diseñada según los programas universitarios de ingeniería en sistemas, informática y ciencias de la computación.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for mod in modules %}
+        <a href="{{ mod.url }}" class="theme-module-card rounded-2xl p-6 shadow-sm transition group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="theme-badge-blue text-xs font-bold px-2.5 py-1 rounded-lg">
+                {{ mod.icon }}
+              </span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{{ mod.category }}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 group-hover:text-blue-700 transition mb-2">
+              {{ mod.number }}. {{ mod.title }}
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              {{ mod.desc }}
+            </p>
+          </div>
+          <div class="text-xs font-bold text-blue-700 group-hover:text-blue-800 flex items-center space-x-1 pt-3 border-t border-slate-300/70">
+            <span>Abrir módulo</span>
+            <span>→</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- CARACTERÍSTICAS TÉCNICAS (Recuadros en azul claro) -->
+  <section class="theme-section-alt py-16">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <div class="theme-box rounded-2xl p-6 shadow-sm">
+          <div class="theme-badge-blue w-10 h-10 rounded-lg flex items-center justify-center font-bold mb-4">1</div>
+          <h4 class="font-bold text-slate-900 mb-2">Parser de Descenso Recursivo</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Implementado en Python puro siguiendo los principios formales de compiladores: analizador léxico con Regex y árbol de sintaxis abstracta (AST) para respetar la jerarquía lógica de operadores.
+          </p>
+        </div>
+
+        <div class="theme-box rounded-2xl p-6 shadow-sm">
+          <div class="theme-badge-blue w-10 h-10 rounded-lg flex items-center justify-center font-bold mb-4">2</div>
+          <h4 class="font-bold text-slate-900 mb-2">Tipografía Matemática KaTeX</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Renderizado automático en sintaxis LaTeX de las expresiones booleanas, asegurando que los universitarios visualicen los símbolos académicos oficiales (¬, ∧, ∨, →, ↔).
+          </p>
+        </div>
+
+        <div class="theme-box rounded-2xl p-6 shadow-sm">
+          <div class="theme-badge-blue w-10 h-10 rounded-lg flex items-center justify-center font-bold mb-4">3</div>
+          <h4 class="font-bold text-slate-900 mb-2">Control de Perfil y Progreso</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Los estudiantes pueden registrarse, guardar los módulos revisados y llevar un porcentaje de dominio sobre la materia para preparar sus exámenes parciales.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER COMPARTIDO -->
+  {% include "partials/footer.html" %}
+
+</body>
+</html>

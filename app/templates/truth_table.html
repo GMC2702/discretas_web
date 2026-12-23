@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Tablas de Verdad - DiscretasLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Encabezado / Navbar Compartido -->
+  {% include "partials/navbar.html" %}
+
+  <!-- Contenido Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+
+    <!-- Banner de Módulo y Estado para Estudiantes Autenticados -->
+    {% if user %}
+      <div class="theme-box rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-sm">
+        <div class="flex items-center space-x-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
+          <div>
+            <span class="text-slate-800 font-bold">Sesión activa como {{ user.name }}</span>
+            <p class="text-slate-600">Tus prácticas se vinculan a tu avance en la asignatura.</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button 
+            onclick="toggleModuleStatus()" 
+            id="module-toggle-btn" 
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition shadow-sm"
+          >
+            ✓ Marcar módulo como Completado
+          </button>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Sección de Introducción y Formulario (Recuadro azul claro) -->
+    <section class="theme-box rounded-2xl p-6 shadow-sm">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Generador y Analizador de Tablas de Verdad</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Escribe una expresión lógica usando nombres de variables y operadores. El parser interpretará automáticamente la sintaxis mediante descenso recursivo.
+        </p>
+      </div>
+
+      <!-- Barra de Botones de Operadores Rápidos -->
+      <div class="mb-3 flex flex-wrap items-center gap-1.5 text-sm">
+        <span class="text-xs font-bold text-slate-600 mr-2">Insertar símbolo:</span>
+        <button type="button" onclick="insertSymbol(' not ')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">¬ not</button>
+        <button type="button" onclick="insertSymbol(' and ')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">∧ and</button>
+        <button type="button" onclick="insertSymbol(' or ')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">∨ or</button>
+        <button type="button" onclick="insertSymbol(' -> ')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">→ implies</button>
+        <button type="button" onclick="insertSymbol(' <-> ')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">↔ iff</button>
+        <button type="button" onclick="insertSymbol('(')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">(</button>
+        <button type="button" onclick="insertSymbol(')')" class="theme-btn-secondary px-2.5 py-1 rounded-lg font-bold transition text-xs">)</button>
+      </div>
+
+      <!-- Input de Expresión -->
+      <form id="formula-form" onsubmit="handleEvaluate(event)" class="space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <input 
+              type="text" 
+              id="expr-input" 
+              placeholder="Ejemplo: (A or B) and not C"
+              value="(A or B) and not C"
+              class="theme-box-inner w-full rounded-xl px-4 py-3 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-base shadow-sm"
+              autocomplete="off"
+            />
+          </div>
+          <button 
+            type="submit" 
+            id="submit-btn"
+            class="theme-btn-primary font-bold px-6 py-3 rounded-xl transition duration-150 flex items-center justify-center space-x-2 shadow-sm shrink-0"
+          >
+            <span>Evaluar Expresión</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+
+        <!-- Ejemplos Típicos de Examen -->
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <span class="font-bold">Ejemplos para probar:</span>
+          <button type="button" onclick="setExample('(A and (A -> B)) -> B')" class="underline text-blue-700 hover:text-blue-900">Modus Ponens (Tautología)</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('not (A and B) <-> (not A or not B)')" class="underline text-blue-700 hover:text-blue-900">Leyes de De Morgan</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('P and not P')" class="underline text-blue-700 hover:text-blue-900">Contradicción</button>
+          <span>•</span>
+          <button type="button" onclick="setExample('(A or B) and (not A or C)')" class="underline text-blue-700 hover:text-blue-900">Resolución</button>
+        </div>
+      </form>
+
+      <!-- Mensaje de Error -->
+      <div id="error-box" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-300 text-red-800 text-sm flex items-start space-x-3">
+        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>
+          <div class="font-bold" id="error-title">Error de Análisis</div>
+          <div id="error-desc" class="text-xs text-red-700 mt-0.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor de Resultados -->
+    <section id="results-section" class="space-y-6">
+
+      <!-- Fila de Estadísticas y Renderizado LaTeX -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        
+        <div class="theme-box md:col-span-2 rounded-xl p-4 flex flex-col justify-center shadow-sm">
+          <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Notación Matemática (LaTeX)</div>
+          <div id="latex-output" class="text-lg text-blue-800 font-bold overflow-x-auto py-1"></div>
+        </div>
+
+        <div class="theme-box rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Clasificación</div>
+          <div class="flex items-center space-x-2">
+            <span id="badge-classification" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide"></span>
+          </div>
+          <p id="badge-desc" class="text-xs text-slate-600 mt-2 leading-tight"></p>
+        </div>
+
+        <div class="theme-box rounded-xl p-4 flex flex-col justify-center shadow-sm">
+          <div class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Dimensiones</div>
+          <div class="text-sm text-slate-800">
+            <span id="total-vars" class="font-bold text-slate-900 text-base"></span> variables proposicionales
+          </div>
+          <div class="text-xs text-slate-600 mt-1">
+            Total de combinaciones: <span id="total-rows" class="text-blue-700 font-bold"></span> (<span id="calc-rows"></span>)
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabla de Verdad -->
+      <div class="theme-box rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-6 py-4 border-b border-blue-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm">Tabla de Verdad Canónica</h3>
+          <span class="text-xs text-slate-600">1 = Verdadero, 0 = Falso</span>
+        </div>
+        
+        <div class="overflow-x-auto bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead id="table-head" class="bg-blue-50 text-xs uppercase tracking-wider text-slate-700 border-b border-blue-200">
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-200 text-sm">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  <!-- Lógica JavaScript del Cliente -->
+  <script>
+    function insertSymbol(sym) {
+      const input = document.getElementById('expr-input');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const text = input.value;
+      input.value = text.substring(0, start) + sym + text.substring(end);
+      input.focus();
+      input.setSelectionRange(start + sym.length, start + sym.length);
+    }
+
+    function setExample(expr) {
+      document.getElementById('expr-input').value = expr;
+      handleEvaluate();
+    }
+
+    async function handleEvaluate(event) {
+      if (event) event.preventDefault();
+
+      const input = document.getElementById('expr-input');
+      const expression = input.value.trim();
+      const errorBox = document.getElementById('error-box');
+      const resultsSection = document.getElementById('results-section');
+      
+      if (!expression) return;
+
+      errorBox.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/evaluate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expression: expression })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.detail || data.error || 'Error al procesar la expresión');
+        }
+
+        renderResults(data);
+        resultsSection.classList.remove('hidden');
+
+      } catch (err) {
+        document.getElementById('error-title').textContent = 'Error Sintáctico';
+        document.getElementById('error-desc').textContent = err.message;
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function renderResults(data) {
+      const latexContainer = document.getElementById('latex-output');
+      try {
+        if (window.katex) {
+          katex.render(data.latex, latexContainer, { throwOnError: false, displayMode: true });
+        } else {
+          latexContainer.textContent = data.expression;
+        }
+      } catch (e) {
+        latexContainer.textContent = data.expression;
+      }
+
+      const badgeClass = document.getElementById('badge-classification');
+      const badgeDesc = document.getElementById('badge-desc');
+      badgeClass.textContent = data.classification;
+      badgeDesc.textContent = data.classification_desc;
+
+      badgeClass.className = 'px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ';
+      if (data.classification === 'Tautología') {
+        badgeClass.className += 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else if (data.classification === 'Contradicción') {
+        badgeClass.className += 'bg-rose-100 text-rose-800 border border-rose-300';
+      } else {
+        badgeClass.className += 'bg-amber-100 text-amber-800 border border-amber-300';
+      }
+
+      document.getElementById('total-vars').textContent = data.total_variables;
+      document.getElementById('total-rows').textContent = data.total_rows;
+      document.getElementById('calc-rows').textContent = `2^${data.total_variables} filas`;
+
+      const thead = document.getElementById('table-head');
+      let headHtml = '<tr><th class="px-4 py-3 text-center w-12 text-slate-500">#</th>';
+      
+      data.variables.forEach(v => {
+        headHtml += `<th class="px-4 py-3 text-center text-blue-800 font-bold">${v}</th>`;
+      });
+      headHtml += `<th class="px-6 py-3 text-center font-bold text-slate-900 bg-blue-100/70">Resultado</th></tr>`;
+      thead.innerHTML = headHtml;
+
+      const tbody = document.getElementById('table-body');
+      let bodyHtml = '';
+
+      data.rows.forEach((row, idx) => {
+        bodyHtml += `<tr class="hover:bg-blue-50/60 transition-colors">`;
+        bodyHtml += `<td class="px-4 py-2.5 text-center text-xs text-slate-500">${idx + 1}</td>`;
+        
+        data.variables.forEach(v => {
+          const val = row.values[v];
+          const pillColor = val === 1 ? 'text-blue-700 font-bold' : 'text-slate-500';
+          bodyHtml += `<td class="px-4 py-2.5 text-center ${pillColor}">${val}</td>`;
+        });
+
+        const isTrue = row.result === 1;
+        const resBg = isTrue ? 'bg-emerald-50 text-emerald-800 font-bold' : 'bg-slate-50 text-slate-600';
+        bodyHtml += `
+          <td class="px-6 py-2.5 text-center ${resBg} border-l border-slate-200">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md ${isTrue ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'} font-bold">
+              ${row.result}
+            </span>
+          </td>
+        </tr>`;
+      });
+
+      tbody.innerHTML = bodyHtml;
+    }
+
+    async function toggleModuleStatus() {
+      try {
+        const res = await fetch('/api/progress/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ module_id: 'tablas-verdad' })
+        });
+        const data = await res.json();
+        const btn = document.getElementById('module-toggle-btn');
+        if (data.new_status === 'completed') {
+          btn.textContent = "✓ Módulo Completado (Click para revertir)";
+          btn.className = "theme-btn-secondary font-bold px-3.5 py-2 rounded-xl transition";
+        } else {
+          btn.textContent = "✓ Marcar módulo como Completado";
+          btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition shadow-sm";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      handleEvaluate();
+    });
+  </script>
+</body>
+</html>

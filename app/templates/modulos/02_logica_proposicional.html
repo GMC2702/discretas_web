@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. Lógica proposicional. - DiscretasLab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR COMPARTIDO (Incluye el botón grande de Módulos a la izquierda) -->
+  {% include "partials/navbar.html" %}
+
+  <!-- CONTENIDO PRINCIPAL (ESTRUCTURA VERTICAL) -->
+  <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+
+    <!-- Barra de progreso si el estudiante inició sesión -->
+    {% include "partials/module_progress_banner.html" %}
+
+    <!-- ENCABEZADO DEL TEMA -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="theme-badge-blue px-2.5 py-1 rounded-full font-bold">
+          Módulo 2
+        </span>
+        <span class="text-slate-500 uppercase tracking-wider font-bold">Lógica Matemática</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+        2. Lógica proposicional.
+      </h1>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- 1. RECUADRO SUPERIOR PARA VIDEO (Azul claro)                     -->
+    <!-- ================================================================ -->
+    <section class="theme-box rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-blue-800">Video Explicativo</h2>
+      </div>
+
+      <!-- EDITA AQUÍ EL VIDEO:
+           Para un video de YouTube, reemplaza este div placeholder por un <iframe>:
+           <div class="aspect-video w-full overflow-hidden rounded-xl border border-blue-200 bg-black">
+             <iframe class="w-full h-full" src="https://www.youtube.com/embed/TU_ID_DE_VIDEO" title="Video del módulo" frameborder="0" allowfullscreen></iframe>
+           </div>
+
+           O para un video local guardado en app/static/videos/:
+           <video controls class="w-full aspect-video rounded-xl border border-blue-200 bg-black">
+             <source src="/static/videos/mi_video.mp4" type="video/mp4">
+           </video>
+      -->
+      <div class="theme-box-inner aspect-video w-full rounded-xl border-2 border-dashed border-blue-300 flex flex-col items-center justify-center text-center p-6">
+        <div class="theme-badge-blue w-14 h-14 rounded-2xl flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-800">Espacio reservado para el video</p>
+        <p class="text-xs text-slate-500 mt-1 max-w-md">
+          Edita este bloque en el archivo HTML para insertar tu enlace de YouTube (&lt;iframe&gt;) o archivo de video (&lt;video&gt;).
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 2. TEXTO CENTRAL (DEBAJO DEL VIDEO - Azul claro)                 -->
+    <!-- ================================================================ -->
+    <section class="theme-box rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="border-b border-blue-200 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Desarrollo del Tema</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Explicación teórica y conceptos clave</p>
+      </div>
+
+      <!-- EDITA AQUÍ LOS PÁRRAFOS DEL TEMA:
+           Puedes agregar tantos <p> o subtítulos <h3> como necesites. -->
+      <div class="theme-box-inner rounded-xl p-5 sm:p-6 space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+        <p>
+          [Escribe aquí el primer párrafo introductorio sobre Lógica proposicional.]
+        </p>
+
+        <h3 class="text-base sm:text-lg font-bold text-blue-800 pt-2">
+          Subtítulo o Definición Principal
+        </h3>
+        <p>
+          [Escribe aquí la explicación detallada, propiedades o reglas del tema. Puedes duplicar estas etiquetas &lt;p&gt; para agregar más párrafos.]
+        </p>
+
+        <p>
+          [Espacio adicional para ejemplos escritos, notas importantes o conclusiones.]
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 3. SECCIÓN DE IMÁGENES DE EJERCICIOS (Azul claro)                -->
+    <!-- ================================================================ -->
+    <section class="theme-box rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="border-b border-blue-200 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Ejercicios y Ejemplos Visuales</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Imágenes de ejercicios propuestos o resueltos paso a paso</p>
+      </div>
+
+      <!-- EDITA AQUÍ LAS IMÁGENES DE EJERCICIOS:
+           Guarda tus imágenes en la carpeta app/static/images/ y agrégalas así:
+           <figure class="theme-box-inner rounded-xl p-4 space-y-2">
+             <img src="/static/images/tu_ejercicio.png" alt="Ejercicio 1" class="w-full rounded-lg">
+             <figcaption class="text-xs text-slate-600">Descripción breve del ejercicio 1.</figcaption>
+           </figure>
+      -->
+      <div class="grid grid-cols-1 gap-5">
+        <div class="theme-box-inner rounded-xl border-2 border-dashed border-blue-300 p-8 text-center">
+          <p class="text-sm font-bold text-slate-800">Espacio reservado para imágenes de ejercicios</p>
+          <p class="text-xs text-slate-500 mt-1">
+            Coloca tus archivos de imagen en <code class="text-blue-700 font-bold">app/static/images/</code> e insértalos aquí usando etiquetas <code class="text-blue-700 font-bold">&lt;img&gt;</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 4. APARTADO DE LINKS PARA REFERENCIAS (Azul claro)               -->
+    <!-- ================================================================ -->
+    <section class="theme-box rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+      <div class="border-b border-blue-200 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Referencias y Material Complementario</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Enlaces externos, bibliografía, apuntes o guías en PDF</p>
+      </div>
+
+      <!-- EDITA AQUÍ TUS LINKS DE REFERENCIA:
+           Copia y pega un bloque <li> por cada enlace que quieras agregar. -->
+      <ul class="space-y-2.5 text-sm">
+        <li>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="theme-box-inner flex items-center justify-between p-3.5 rounded-xl hover:bg-blue-100/60 transition group">
+            <span class="text-slate-700 group-hover:text-blue-800 font-medium transition">[Nombre del enlace o referencia 1 — Edita el atributo href]</span>
+            <span class="text-xs text-blue-700 font-bold">Abrir ↗</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="theme-box-inner flex items-center justify-between p-3.5 rounded-xl hover:bg-blue-100/60 transition group">
+            <span class="text-slate-700 group-hover:text-blue-800 font-medium transition">[Nombre del enlace o referencia 2 — Edita el atributo href]</span>
+            <span class="text-xs text-blue-700 font-bold">Abrir ↗</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Navegación al módulo anterior / siguiente -->
+    {% include "partials/module_nav_footer.html" %}
+
+  </main>
+
+  <!-- FOOTER COMPARTIDO -->
+  {% include "partials/footer.html" %}
+
+</body>
+</html>
